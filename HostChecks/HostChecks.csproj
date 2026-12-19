@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../ReversiHost/Game.cs" Link="Game.cs"/>
+    <Compile Include="../ReversiHost/Bot.cs" Link="Bot.cs"/>
+    <Compile Include="../ReversiHost/Match.cs" Link="Match.cs"/>
+  </ItemGroup>
+</Project>

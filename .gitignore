@@ -1,0 +1,15 @@
+bin/
+obj/
+/Release/
+.vs/
+*.user
+__pycache__/
+*.py[cod]
+node_modules/
+.env
+.env.*
+*.zip
+*.pdf
+/pdf-export/preview-*.png
+/リバーシAI演習_チャット記録と再作成.md
+/フォルダー構成.txt
