@@ -4,7 +4,12 @@ using ReversiHost;
 if (args.Length != 2) throw new ArgumentException("引数: sample_player.zip python.exe");
 var sample = Path.GetFullPath(args[0]);
 var python = Path.GetFullPath(args[1]);
-var temporary = Directory.CreateTempSubdirectory("ReversiChecks-");
+#if NETFRAMEWORK
+Framework.LoadLibraries();
+WindowsFormsSynchronizationContext.AutoInstall = false;
+using (var form = new MainForm()) _ = form.Handle;
+#endif
+var temporary = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "ReversiChecks-" + Guid.NewGuid().ToString("N")));
 try
 {
     void Check(bool condition, string name)
@@ -13,7 +18,7 @@ try
         Console.WriteLine("OK  " + name);
     }
     var settings = new Limits(10, 3, 120);
-    var frames = new List<View>();
+    var frames = new List<ReversiHost.View>();
     var game = await Match.Run([sample, sample], python, settings, frames.Add, CancellationToken.None);
     Check(game.Result is { Kind: "正常終了", Winner: 2, Black: 19, White: 45 }, "sample match 19:45 " + game.Result?.Reason);
     Check(game.Turns.Count == 64 && game.Turns.Count(t => t.Move == null) == 4, "60 moves and 4 passes");
@@ -21,7 +26,7 @@ try
     var positions = restored.Positions();
     Check(positions.Count == frames.Count + 1 && frames.Select((f, i) =>
         f.Board.SelectMany(r => r).SequenceEqual(positions[i].SelectMany(r => r))).All(equal => equal), "all live positions match replay");
-    Check(positions[^1].Sum(row => row.Count(v => v == 2)) == 45, "replay final board");
+    Check(positions[positions.Count - 1].Sum(row => row.Count(v => v == 2)) == 45, "replay final board");
     foreach (int human in new[] { 1, 2 })
     {
         var zips = new[] { sample, sample };

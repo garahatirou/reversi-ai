@@ -2,7 +2,23 @@
 
 Windows 用の対局ホストと、Python・JavaScript・C# のプレイヤーを使ってリバーシの戦略を試す社内演習です。
 
-## 対局を始める
+## 軽量版を使う
+
+Windows 10 バージョン 1903 以降と Windows 11 では、標準搭載の .NET Framework 4.8 以上を利用できます。配布に必要なホストのファイルは `Release/Light/ReversiHost.exe` だけです。棋譜の閲覧には Python も Node.js も不要です。対局時は選んだプレイヤーに応じて実行環境を用意してください。
+
+開発者は Windows で .NET SDK を使い、次の順にビルドします。検証には下記のサンプル ZIP と Python が必要です。
+
+```powershell
+dotnet build ReversiHost.Light -c Release
+dotnet build HostChecks.Light -c Release
+.\HostChecks.Light\bin\Release\net48\HostChecks.exe sample_player.zip (Get-Command python.exe).Source
+```
+
+## 参加者用の配布ZIP
+
+軽量版のビルド後にプロジェクト直下で `python starter-kit/package.py` を実行すると、`Release/reversi-starter-kit-light.zip` が作成されます。入門資料は `配布資料/リバーシを自分の作戦で打ってみよう.pdf` があればPDFを、なければMarkdown版を収録します。
+
+## 従来版のビルドとサンプルの作成
 
 Windows x64 で .NET SDK と Python 3 を用意し、プロジェクト直下の PowerShell で実行します。対局ホストは .NET 8、検証用の HostChecks は .NET 10 を対象としています。
 

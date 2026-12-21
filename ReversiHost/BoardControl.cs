@@ -68,7 +68,7 @@ internal sealed class BoardControl : Control
             if (stone == 0) continue;
             float x = left + c * cell, y = top + r * cell;
             g.FillEllipse(stone == 1 ? Brushes.Black : Brushes.WhiteSmoke, x+cell*.1f, y+cell*.1f, cell*.8f, cell*.8f);
-            if (LastMove is [var row, var col] && row == r && col == c)
+            if (LastMove is { Length: 2 } move && move[0] == r && move[1] == c)
                 g.FillEllipse(Brushes.DarkOrange, x+cell*.42f, y+cell*.42f, cell*.16f, cell*.16f);
         }
         using var hint = new Pen(Color.PaleGoldenrod, Math.Max(2f, cell / 20f));

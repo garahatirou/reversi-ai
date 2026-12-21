@@ -15,6 +15,7 @@ internal sealed class Bot(int side) : IAsyncDisposable
 {
     private readonly string folder = Path.Combine(Path.GetTempPath(), "ReversiHost", Guid.NewGuid().ToString("N"));
     private Process? process;
+    private StreamWriter? input;
     private string diagnostic = "";
     private static readonly UTF8Encoding Utf8 = new(false, true);
     public Task Exit { get; private set; } = Task.CompletedTask;
@@ -27,7 +28,7 @@ internal sealed class Bot(int side) : IAsyncDisposable
             using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, "player.json")));
             var root = manifest.RootElement;
             var name = root.GetProperty("executable").GetString();
-            if (string.IsNullOrWhiteSpace(name)) throw new InvalidDataException("executable が空です。");
+            if (name == null || string.IsNullOrWhiteSpace(name)) throw new InvalidDataException("executable が空です。");
             if (Path.IsPathRooted(name)) throw new InvalidDataException("提出物の executable は相対指定にしてください。");
             var local = Path.GetFullPath(Path.Combine(folder, name));
             if (!local.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase))
@@ -39,13 +40,24 @@ internal sealed class Bot(int side) : IAsyncDisposable
             {
                 WorkingDirectory = folder, UseShellExecute = false, CreateNoWindow = true,
                 RedirectStandardInput = true, RedirectStandardOutput = true, RedirectStandardError = true,
-                StandardInputEncoding = Utf8, StandardOutputEncoding = Utf8
+                StandardOutputEncoding = Utf8
             };
-            foreach (var arg in root.GetProperty("args").EnumerateArray())
-                info.ArgumentList.Add(arg.GetString() ?? throw new InvalidDataException("引数には文字列を指定してください。"));
+            var args = root.GetProperty("args").EnumerateArray()
+                .Select(arg => arg.GetString() ?? throw new InvalidDataException("引数には文字列を指定してください。"));
+#if NETFRAMEWORK
+            info.Arguments = string.Join(" ", args.Select(Framework.Quote));
+#else
+            info.StandardInputEncoding = Utf8;
+            foreach (var arg in args) info.ArgumentList.Add(arg);
+#endif
             token.ThrowIfCancellationRequested();
             var clock = Stopwatch.StartNew();
             process = Process.Start(info) ?? throw new IOException("起動できませんでした。");
+#if NETFRAMEWORK
+            input = new StreamWriter(process.StandardInput.BaseStream, Utf8);
+#else
+            input = process.StandardInput;
+#endif
             Exit = process.WaitForExitAsync();
             _ = DrainErrors(process.StandardError);
             var ready = await Read().WaitAsync(TimeSpan.FromSeconds(Math.Max(0, seconds - clock.Elapsed.TotalSeconds)), token);
@@ -65,7 +77,7 @@ internal sealed class Bot(int side) : IAsyncDisposable
         try
         {
             int count;
-            while ((count = await reader.ReadAsync(chunk)) > 0)
+            while ((count = await reader.ReadAsync(chunk, 0, chunk.Length)) > 0)
                 Volatile.Write(ref diagnostic, new string(chunk, 0, count).Trim());
         }
         catch (Exception e) when (e is IOException or ObjectDisposedException) { }
@@ -89,8 +101,8 @@ internal sealed class Bot(int side) : IAsyncDisposable
     {
         try
         {
-            await process!.StandardInput.WriteLineAsync(JsonSerializer.Serialize(message));
-            await process.StandardInput.FlushAsync();
+            await input!.WriteLineAsync(JsonSerializer.Serialize(message));
+            await input.FlushAsync();
             var reply = await Read();
             var move = reply.GetProperty("move");
             return move.ValueKind == JsonValueKind.Null ? null : move.EnumerateArray().Select(v => v.GetInt32()).ToArray();
@@ -105,10 +117,15 @@ internal sealed class Bot(int side) : IAsyncDisposable
         {
             try
             {
-                try { process.StandardInput.Close(); } catch (IOException) { }
+                try { input?.Close(); } catch (IOException) { }
                 if (await Task.WhenAny(Exit, Task.Delay(500)) != Exit && !process.HasExited)
+#if NETFRAMEWORK
+                    Framework.KillTree(process);
+                await Task.WhenAny(Exit, Task.Delay(2000));
+#else
                     process.Kill(entireProcessTree: true);
                 await Exit.WaitAsync(TimeSpan.FromSeconds(2));
+#endif
             }
             catch (Exception e) when (e is InvalidOperationException or IOException or TimeoutException or System.ComponentModel.Win32Exception) { }
             finally { process.Dispose(); }

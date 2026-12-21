@@ -47,9 +47,15 @@ internal sealed class MainForm : Form
         sidebar.Controls.Add(settings);
         AddPath(fields, 0, "黒 ZIP", blackZip, false);
         AddPath(fields, 1, "白 ZIP", whiteZip, false);
-        blackZip.PlaceholderText = whiteZip.PlaceholderText = "空欄で人間が担当";
         AddPath(fields, 2, "Python", python, true);
+#if NETFRAMEWORK
+        Framework.Hint(blackZip, "空欄で人間が担当");
+        Framework.Hint(whiteZip, "空欄で人間が担当");
+        Framework.Hint(python, "空欄で標準の python");
+#else
+        blackZip.PlaceholderText = whiteZip.PlaceholderText = "空欄で人間が担当";
         python.PlaceholderText = "空欄で標準の python";
+#endif
         foreach (var (row, label, control) in new[] { (3,"起動期限（秒）",startup), (4,"1手の上限（秒）",move), (5,"持ち時間（秒）",total) })
         {
             fields.Controls.Add(Caption(label), 0, row);
@@ -148,7 +154,8 @@ internal sealed class MainForm : Form
             MessageBox.Show(this, "黒・白の少なくとも片方に対戦するZIPを指定してください。");
             return;
         }
-        if (zips.Any(z => z.Length > 0 && !File.Exists(z)) || (exe.Length > 0 && (!Path.IsPathFullyQualified(exe) || !File.Exists(exe))))
+        if (zips.Any(z => z.Length > 0 && !File.Exists(z)) || (exe.Length > 0 &&
+            (!System.Text.RegularExpressions.Regex.IsMatch(exe, @"^([A-Za-z]:[\\/]|\\\\)") || !File.Exists(exe))))
         {
             MessageBox.Show(this, "黒・白のZIPと、指定したPython実行ファイルの場所を確認してください。");
             return;
@@ -204,7 +211,7 @@ internal sealed class MainForm : Form
     private void RefreshClocks()
     {
         if (live is not {} v) return;
-        double elapsed = Stopwatch.GetElapsedTime(v.Since).TotalSeconds;
+        double elapsed = (Stopwatch.GetTimestamp() - v.Since) / (double)Stopwatch.Frequency;
         SetClocks(v.Board, Math.Max(0, v.Black - (v.Side == 1 ? elapsed : 0)), Math.Max(0, v.White - (v.Side == 2 ? elapsed : 0)), humanSide);
     }
     private void SetClocks(int[][] position, double black, double white, int? human)
@@ -237,13 +244,13 @@ internal sealed class MainForm : Form
     {
         if (record?.Result is not {} result) return;
         if (cancel == null) passNotice.Visible = false;
-        index = Math.Clamp(target, 0, record.Turns.Count);
+        index = Math.Min(Math.Max(target, 0), record.Turns.Count);
         var turns = record.Turns.Take(index).ToArray();
         var last = turns.LastOrDefault();
         SetBoard(positions[index], last?.Move);
         double TimeFor(int side) => turns.LastOrDefault(t => t.Player == side)?.Remaining ?? record.Limits.Total;
         SetClocks(positions[index], TimeFor(1), TimeFor(2), record.HumanSide);
-        string action = last == null ? "初期配置" : ColorName(last.Player) + " " + (last.Move is [var r, var c] ? $"{(char)('a'+c)}{r+1}" : "パス") + $"　{last.Elapsed:F3} 秒";
+        string action = last == null ? "初期配置" : ColorName(last.Player) + " " + (last.Move is { Length: 2 } point ? $"{(char)('a'+point[1])}{point[0]+1}" : "パス") + $"　{last.Elapsed:F3} 秒";
         status.Text = $"黒 {record.Players[0]}　／　白 {record.Players[1]}\n{index} / {record.Turns.Count} 手　{action}";
         if (index == record.Turns.Count)
         {

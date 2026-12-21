@@ -59,7 +59,7 @@ internal static class Match
                     await Task.WhenAny(reply, opponent.Exit).WaitAsync(deadline, token) == opponent.Exit)
                     throw new PlayerFault(other + 1, "途中終了", "手番を待つ間に終了しました。");
                 var move = await reply.WaitAsync(deadline, token);
-                double elapsed = Stopwatch.GetElapsedTime(start).TotalSeconds;
+                double elapsed = (Stopwatch.GetTimestamp() - start) / (double)Stopwatch.Frequency;
                 if (bot != null)
                 {
                     if (elapsed >= budget) throw new TimeoutException();

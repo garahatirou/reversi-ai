@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>HostChecks</AssemblyName>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../HostChecks/Program.cs" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="ReversiHost">
+      <HintPath>../Release/Light/ReversiHost.exe</HintPath>
+    </Reference>
+  </ItemGroup>
+</Project>

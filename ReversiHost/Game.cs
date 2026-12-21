@@ -84,7 +84,7 @@ internal sealed class Record
         {
             if (turn == null || turn.Player != (positions.Count % 2 == 1 ? 1 : 2))
                 throw new InvalidDataException("棋譜の手番が一致しません。");
-            positions.Add(Rules.Apply(positions[^1], turn.Player, turn.Move));
+            positions.Add(Rules.Apply(positions[positions.Count - 1], turn.Player, turn.Move));
         }
         return positions;
     }
@@ -99,7 +99,8 @@ internal sealed class Record
         var path = Path.Combine(folder, $"{Started:yyyyMMdd-HHmmss}_{Id:N}.json");
         var temporary = path + ".tmp";
         File.WriteAllText(temporary, JsonSerializer.Serialize(this, new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(temporary, path, true);
+        if (File.Exists(path)) File.Replace(temporary, path, null);
+        else File.Move(temporary, path);
         return path;
     }
 }
