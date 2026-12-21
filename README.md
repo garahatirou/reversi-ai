@@ -2,6 +2,10 @@
 
 Windows 用の対局ホストと、Python・JavaScript・C# のプレイヤーを使ってリバーシの戦略を試す社内演習です。
 
+**[参加者用の軽量版キットをダウンロード（ZIP・約733 KB）](https://github.com/garahatirou/reversi-ai/raw/refs/heads/main/Release/reversi-starter-kit-light.zip)**
+
+ZIPを右クリックして「すべて展開」を選び、展開先の「はじめに.txt」を開いてください。棋譜はそのまま再生できます。付属の3種類のAIと対局する場合は Python 3.12 を用意してください。
+
 ## 軽量版を使う
 
 Windows 10 バージョン 1903 以降と Windows 11 では、標準搭載の .NET Framework 4.8 以上を利用できます。配布に必要なホストのファイルは `Release/Light/ReversiHost.exe` だけです。棋譜の閲覧には Python も Node.js も不要です。対局時は選んだプレイヤーに応じて実行環境を用意してください。
@@ -44,4 +48,4 @@ dotnet run --project HostChecks -- sample_player.zip (Get-Command python.exe).So
 - [Python 強化版](strong_player/)、[C# 版 v2](strong_player_v2/)、[Python 版 v2](strong_player_v2_python/)
 - [通信仕様 v0.4](reversi_interface_spec_v0.4.md) と [参加者向け資料・JSON 例](配布資料/)
 
-配布用 ZIP、PDF、ビルド済みの実行ファイルは管理対象外です。
+配布物のうち、参加者用の軽量版ZIPだけをGitで管理しています。

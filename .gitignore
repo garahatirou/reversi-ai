@@ -1,6 +1,6 @@
 bin/
 obj/
-/Release/
+/Release/*
 .vs/
 *.user
 __pycache__/
@@ -9,6 +9,7 @@ node_modules/
 .env
 .env.*
 *.zip
+!/Release/reversi-starter-kit-light.zip
 *.pdf
 /pdf-export/preview-*.png
 /リバーシAI演習_チャット記録と再作成.md
