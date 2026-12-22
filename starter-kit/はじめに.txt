@@ -1,22 +1,32 @@
-リバーシAI演習　軽量版
+﻿リバーシAI演習　はじめに
 
-配布ZIPを右クリックし、「すべて展開」を選んでください。
-Windows 10（バージョン1903以降）または Windows 11 を想定しています。
+Windows x64で配布ZIPを「すべて展開」し、ReversiHost.exe を起動します。
+players 内のZIPはそのまま指定してください。対局では中のプログラムがPCで実行されます。
+出所を確認できるものを選んでください。
 
-■ まずは棋譜を再生する（Python不要）
-1. 展開先の ReversiHost.exe を起動します。
-2. 「棋譜を開く」で replays フォルダーの 02-corner.json を選びます。
-3. 「最初」に戻り、「棋譜を再生」を押します。第59手で黒が右下の角を取ります。
+■ まずは棋譜を見る（ホストだけで再生できます）
+「棋譜を開く」で replays 内の 02-corner.json を選び、「棋譜を再生」します。
+第59手で黒が右下の角を取ります。01-baseline.json では同じ局面でどこに打つでしょうか。
 
-■ サンプルと対局する（Python 3.12 を使用）
-1. 「白 ZIP」で players フォルダーの sample_player.zip を選びます。
-   players 内のZIPは展開せず、そのまま指定します。
-2. 「黒 ZIP」は空欄にします。黒があなたの担当です。
-3. 「Python」欄で python.exe を指定して「対局開始」を押します。
-4. 盤面の印が付いたマスをクリックすると石を置けます。
+■ 自分で黒を打つ
+「黒 ZIP」を空欄にし、「白 ZIP」に次のどちらかを選びます。
 
-プレイヤーのZIPに含まれるプログラムはこのPCで実行されます。
-出所を確認できるものだけを選んでください。
+JavaScript　players/sample_player_js.zip
+  PowerShellで node --version が表示される環境で使用します。
+  Node.jsの導入後はホストを再起動してください。「Python」欄は空欄で構いません。
 
-作戦の比較は README.md、プログラムの変更方法は「資料」の
-「プレイヤーモジュール作成ガイド.md」をご覧ください。どちらもメモ帳で開けます。
+Python　players/sample_player.zip
+  Python 3.12を用意し、PowerShellで次を実行します。
+  python -c "import sys; print(sys.executable)"
+  表示された python.exe のパスを「Python」欄に入力します。
+
+「対局開始」を押し、輪のあるマスをクリックします。人間は時間制限なしです。
+打てる場所がないときは自動でパスし、画面に通知が出ます。
+
+■ ボット同士を対戦させる
+両方に同じ基準ZIPを指定できます。両方の実行環境があれば異なる言語でも対戦できます。
+角優先の corner_player.zip と先読み型の strong_player_v2_python.zip はPython用です。
+
+詳しい遊び方は参加者ガイドと README.md にあります。
+作戦を変えるときは「資料」内の作成ガイドを開きます。末尾に「_JavaScript版」が付いた
+ファイルがNode.js用、付いていないファイルがPython用です。

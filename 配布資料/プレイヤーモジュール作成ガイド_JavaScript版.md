@@ -159,4 +159,4 @@ python -c "import sys; print(sys.executable)"
 
 **時間切れ**　既定は1手3秒、各プレイヤーの持ち時間は120秒です。パスも計測されます。探索が長引く場合は、読む手数や調べる候補数を減らして試します。
 
-> 生成AIには bot.js と reversi.js を添え、「Node.jsの標準機能で chooseMove を改良してください」と依頼します。仕様書を添付する場合は、末尾のPython用の依頼例をJavaScript向けに読み替えるよう伝えます。
+> 生成AIには bot.js と reversi.js を添え、「Node.jsの標準機能で chooseMove を改良してください」と依頼します。仕様書を添付する場合は、末尾のJavaScript版の依頼例も使えます。

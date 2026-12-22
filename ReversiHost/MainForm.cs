@@ -25,6 +25,7 @@ internal sealed class MainForm : Form
     public MainForm()
     {
         Text = "リバーシAI演習";
+        Icon = new Icon(typeof(MainForm), "ReversiHost.ico");
         Font = new Font("Yu Gothic UI", 10);
         BackColor = Color.FromArgb(246, 247, 242);
         StartPosition = FormStartPosition.CenterScreen;

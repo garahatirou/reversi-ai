@@ -2,9 +2,9 @@
 
 Windows 用の対局ホストと、Python・JavaScript・C# のプレイヤーを使ってリバーシの戦略を試す社内演習です。
 
-**[参加者用の軽量版キットをダウンロード（ZIP・約733 KB）](https://github.com/garahatirou/reversi-ai/raw/refs/heads/main/Release/reversi-starter-kit-light.zip)**
+**[参加者用の軽量版キットをダウンロード（ZIP）](https://github.com/garahatirou/reversi-ai/raw/refs/heads/main/Release/reversi-starter-kit-light.zip)**
 
-ZIPを右クリックして「すべて展開」を選び、展開先の「はじめに.txt」を開いてください。棋譜はそのまま再生できます。付属の3種類のAIと対局する場合は Python 3.12 を用意してください。
+ZIPを右クリックして「すべて展開」を選び、展開先の「はじめに.txt」を開いてください。棋譜はそのまま再生できます。基準ボットはPython 3.12版とJavaScript（Node.js）版から選べます。角優先と先読み型はPython版です。
 
 ## 軽量版を使う
 
@@ -20,7 +20,7 @@ dotnet build HostChecks.Light -c Release
 
 ## 参加者用の配布ZIP
 
-軽量版のビルド後にプロジェクト直下で `python starter-kit/package.py` を実行すると、`Release/reversi-starter-kit-light.zip` が作成されます。入門資料は `配布資料/リバーシを自分の作戦で打ってみよう.pdf` があればPDFを、なければMarkdown版を収録します。
+軽量版のビルド後にプロジェクト直下で `python starter-kit/package.py` を実行すると、`Release/reversi-starter-kit-light.zip` が作成されます。通常版も発行済みなら `python starter-kit/package.py --all` で通常版・軽量版・仕様書の各ZIPを配布資料にも出力します。入門資料は `配布資料/リバーシを自分の作戦で打ってみよう.pdf` があればPDFを、なければMarkdown版を収録します。
 
 ## 従来版のビルドとサンプルの作成
 

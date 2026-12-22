@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <AssemblyName>ReversiHost</AssemblyName>
+    <ApplicationIcon>../ReversiHost/ReversiHost.ico</ApplicationIcon>
     <TargetFramework>net48</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -12,6 +13,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../ReversiHost/*.cs" />
+    <EmbeddedResource Include="../ReversiHost/ReversiHost.ico" LogicalName="ReversiHost.ReversiHost.ico" />
     <Reference Include="System.IO.Compression.FileSystem" />
     <PackageReference Include="System.Text.Json" Version="10.0.0" />
     <InternalsVisibleTo Include="HostChecks" />

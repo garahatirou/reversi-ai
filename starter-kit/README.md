@@ -12,14 +12,20 @@
 
 ## 自分のPCで最初の一局
 
-1. Windows x64のPCで基本セットのZIPを「すべて展開」します。`players` フォルダーの各ZIPは対局にそのまま使います。付属のボットを対局させるためにPython 3.12を用意してください。軽量版ホストは Windows 10 バージョン 1903 以降と Windows 11 に標準搭載の .NET Framework 4.8 以上を使用します。ホストの起動と棋譜の閲覧には Python は不要です。
-2. `ReversiHost.exe` を起動します。「黒 ZIP」と「白 ZIP」の両方で「参照」を押し、[sample_player.zip](players/sample_player.zip) を選びます。「Python」欄には、実際に使う `python.exe` のフルパスを指定します。PowerShellで `python -c "import sys; print(sys.executable)"` を実行すると、その場所を確認できます。
-3. 「対局開始」を押します。サンプル同士なら黒19石・白45石で終局します。次に「黒 ZIP」だけを [corner_player.zip](players/corner_player.zip) に替え、もう一局。白と時間設定をそろえると、黒の作戦の違いが見えます。
-4. 棋譜は各対局後に「ドキュメント」内の「リバーシAI演習／棋譜」に自動保存されます。「棋譜を開く」で読み込み、「前の手」「次の手」で1手ずつ確認します。「棋譜を再生」で自動再生できます。自分で打つときは、担当したい色のZIP欄を空欄にし、対局中に輪が表示されたマスをクリックします。
+Windows x64で配布ZIPを「すべて展開」し、`ReversiHost.exe` を起動します。軽量版は.NET Framework 4.8、通常版は同梱の.NETを使います。対局に使うZIPは展開せずに指定します。
+
+| 基準ボット | PowerShellでの確認 | 本体の設定 |
+|---|---|---|
+| [JavaScript版](players/sample_player_js.zip) | `node --version` と `node -p "process.execPath"` | PATHからnode.exeを起動します。JavaScript同士なら「Python」欄は空欄で構いません。 |
+| [Python版](players/sample_player.zip) | `python -c "import sys; print(sys.executable)"` | Python 3.12の実行ファイルのパスを「Python」欄に入力します。 |
+
+1. 「黒 ZIP」「白 ZIP」の両方に同じ基準ボットを指定して「対局開始」を押します。基準ボット同士はどちらの言語でも黒19石・白45石です。両方の実行環境があれば、Python対JavaScriptも試せます。
+2. Pythonが使える場合は、黒だけを [角優先の完成例](players/corner_player.zip) に替えて比較します。Node.jsだけで試す場合は下のJavaScript例で同じ作戦を作れます。
+3. 棋譜は各対局後に「ドキュメント」内の「リバーシAI演習／棋譜」に自動保存されます。「棋譜を開く」で読み込み、「前の手」「次の手」で1手ずつ確認します。「棋譜を再生」で自動再生できます。自分で打つときは、担当したい色のZIP欄を空欄にし、対局中に輪が表示されたマスをクリックします。
 
 ### 時間を変えたら、同じ相手にどう打つ？
 
-黒を角優先、白を [先読み型](players/strong_player_v2_python.zip) に固定します。先読み型は残り時間に応じて読む深さを調整します。「1手の上限」は一度の応答に使える時間、「持ち時間」は各側が1局で使える合計です。対局を始める前にホストで設定します。
+Python 3.12で黒を角優先、白を [先読み型](players/strong_player_v2_python.zip) に固定します。先読み型は残り時間に応じて読む深さを調整します。「1手の上限」は一度の応答に使える時間、「持ち時間」は各側が1局で使える合計です。対局を始める前にホストで設定します。
 
 | 試し方 | 1手の上限 | 持ち時間（各側） | 見どころ |
 |---|---:|---:|---|
@@ -31,7 +37,27 @@ B・CはそれぞれAと比べます。時間内に選ぶ手はPCの速さや対
 
 ## 自分のモジュールを作る
 
-[sample_player.zip](players/sample_player.zip) のコピーを作業フォルダーに展開します。`bot.py` の `choose_move` が着手を選ぶ関数です。`reversi.py` に合法手判定などが用意されています。配布サンプルにPythonを使っているのは、コンパイル不要で書き換えてすぐに試せるためです。
+[JavaScript版の作成ガイド](資料/プレイヤーモジュール作成ガイド_JavaScript版.md) または [Python版の作成ガイド](資料/プレイヤーモジュール作成ガイド.md) を選びます。元のZIPは比較のために保管し、コピーを展開して編集します。
+
+### JavaScriptで角を優先する
+
+`sample_player_js.zip` の `bot.js` にある `chooseMove` を次の関数に置き換えます。
+
+```javascript
+function chooseMove({ board, player }) {
+    const moves = legalMoves(board, player);
+    const corner = moves.find(([r, c]) =>
+        (r === 0 || r === 7) && (c === 0 || c === 7)
+    );
+    return corner ?? moves[0] ?? null;
+}
+```
+
+`bot.js`、`reversi.js`、`player.json` をZIPの最上位に置きます。黒に改良版、白にJavaScriptの基準ボットを指定し、第59手を確認します。生成AIを使う場合は[仕様書](資料/プレイヤーモジュール仕様_v0.4.md)と2つのJSファイルを添え、変更したい作戦を伝えます。
+
+### Pythonで角を優先する
+
+[sample_player.zip](players/sample_player.zip) の `bot.py` にある `choose_move` を変更します。
 
 **生成AIと作る場合**は、[仕様書](資料/プレイヤーモジュール仕様_v0.4.md)、`bot.py`、`reversi.py` を渡し、例えばこう頼みます。
 
@@ -55,6 +81,7 @@ Windowsでオフライン動作し、ホストと同じ入出力仕様でやり�
 | パッケージ | ZIP直下の `player.json` の例 |
 |---|---|
 | Pythonスクリプト | `{"executable":"python","args":["bot.py"]}` |
+| JavaScript（Node.js） | `{"executable":"node","args":["bot.js"]}` |
 | Windows実行ファイル | `{"executable":"mybot.exe","args":[]}` |
 
 準備完了通知、着手・パスの応答、制限時間の詳細は[インターフェイス仕様 v0.4](資料/プレイヤーモジュール仕様_v0.4.md)を参照してください。[JSON例](資料/json-samples/)も同梱しています。
